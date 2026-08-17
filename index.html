@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PeopleTracker">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PeopleTracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Pero Family Farms palette — blue brand */
+  --pero-navy:#0d2d5a;--pero-blue:#1a4a8a;--pero-blue2:#2563a8;--pero-blue3:#3b82d4;
+  --pero-sky:#e8f0fb;--pero-red:#b91c1c;--pero-red2:#dc2626;
+  --pero-gold:#c8960a;--pero-white:#ffffff;
+  /* App tokens — dark mode (high contrast for iPad/production floor) */
+  --bg:#0f1117;--bg2:#141928;--bg3:#1e2740;--card:#141928;--border:#3a5080;
+  --text:#ffffff;--muted:#94a3b8;
+  --accent:#2563a8;--accent2:#7ab8ff;
+  --success:#22c55e;--danger:#ef4444;--warn:#f59e0b;--info:#38bdf8;
+  --cost:#a78bfa;--supervisor:#7c3aed;--supervisor2:#a78bfa;
+  --radius:10px;--font:'Inter',sans-serif;
+  --topbar-h:56px;--botnav-h:60px
+}
+.light{
+  --bg:#f8fafc;--bg2:#dde6f0;--bg3:#c8d8eb;--card:#ffffff;--border:#94afc8;
+  --text:#0a0f1a;--muted:#334155;
+  --accent:#1a4a8a;--accent2:#1d4ed8;
+  --success:#15803d;--danger:#b91c1c;--warn:#b45309;--info:#0369a1;--cost:#6d28d9;
+  --supervisor:#6d28d9;--supervisor2:#5b21b6
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+::placeholder{color:var(--muted);opacity:1}
+.app{display:flex;flex-direction:column;height:100%;overflow:hidden}
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:var(--topbar-h);background:var(--pero-navy);border-bottom:2px solid var(--pero-red);flex-shrink:0;gap:8px}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px;white-space:nowrap;letter-spacing:.02em}
+.logo i{color:var(--pero-red)}
+.tab-btns{display:flex;gap:3px}
+.tab-btn{padding:6px 12px;border-radius:6px;border:none;font-size:13px;cursor:pointer;background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);transition:all .2s;touch-action:manipulation;font-weight:500}
+.tab-btn.active{background:#fff;color:var(--pero-navy);font-weight:700}
+.tab-btn.supervisor-tab{background:rgba(37,99,168,.4);color:#bfd6f5}
+.tab-btn.supervisor-tab.active{background:var(--pero-blue2);color:#fff}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar-action-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:600;touch-action:manipulation;transition:all .2s;white-space:nowrap;letter-spacing:.02em}
+.topbar-action-btn i{font-size:15px}
+.topbar-action-btn:active{transform:scale(.95);opacity:.85}
+.btn-topbar-theme{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.2)}
+.btn-topbar-theme:hover{background:rgba(255,255,255,.2)}
+.btn-topbar-sup{background:rgba(37,99,168,.5);color:#bfd6f5;border:1px solid rgba(96,165,250,.4)}
+.btn-topbar-sup:hover{background:rgba(37,99,168,.75)}
+.btn-topbar-admin{background:rgba(185,28,28,.25);color:#fca5a5;border:1px solid rgba(185,28,28,.5)}
+.btn-topbar-admin:hover{background:rgba(185,28,28,.4)}
+.topbar-clock{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;background:rgba(0,0,0,.2);padding:4px 10px;border-radius:6px;letter-spacing:.02em}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block;flex-shrink:0}
+.sync-status{font-size:11px;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:4px}
+/* ── MODE BADGE ── */
+.mode-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase}
+.mode-kiosk{background:rgba(255,255,255,.2);color:#fff}
+.mode-supervisor{background:var(--pero-blue2);color:#fff}
+.mode-admin{background:var(--pero-gold);color:#1a1a1a}
+/* ── CONTENT ── */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+/* ── PIN MODAL ── */
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.pin-modal{background:var(--bg2);border:2px solid var(--pero-blue2);border-radius:16px;padding:28px 24px;width:300px;text-align:center}
+.pin-modal-title{font-size:16px;font-weight:700;margin-bottom:4px;color:var(--text)}
+.pin-modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.pin-display{display:flex;justify-content:center;gap:10px;margin-bottom:20px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .15s}
+.pin-dot.filled{background:var(--pero-blue2);border-color:var(--pero-blue2)}
+.pin-dot.error{background:var(--danger);border-color:var(--danger)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pin-key{padding:16px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:20px;font-weight:600;cursor:pointer;touch-action:manipulation;transition:all .15s}
+.pin-key:active{background:var(--pero-blue2);color:#fff;transform:scale(.95)}
+.pin-key.pin-clear{font-size:14px;font-weight:500;color:var(--muted)}
+.pin-key.pin-zero{grid-column:2}
+.pin-modal-cancel{font-size:13px;color:var(--muted);cursor:pointer;padding:6px;touch-action:manipulation}
+.pin-modal-cancel:hover{color:var(--text)}
+.pin-error-msg{font-size:12px;color:var(--danger);margin-bottom:10px;min-height:18px}
+/* ── DEVICE SETUP SCREEN ── */
+.device-setup{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;gap:16px;text-align:center}
+.device-setup-icon{font-size:64px;color:var(--pero-blue3)}
+.device-setup-title{font-size:22px;font-weight:800;color:var(--text)}
+.device-setup-sub{font-size:14px;color:var(--muted);max-width:380px;line-height:1.5}
+.device-setup-id{font-family:monospace;font-size:13px;background:var(--bg3);border:1px solid var(--border);padding:8px 14px;border-radius:8px;color:var(--accent2);word-break:break-all}
+/* ══════════════════════════════════════
+   KIOSK
+══════════════════════════════════════ */
+.kiosk{display:flex;flex-direction:column;align-items:center;padding:14px 12px 20px;gap:12px;overflow-y:auto;height:100%;-webkit-overflow-scrolling:touch}
+.kiosk-header{text-align:center}
+.kiosk-title{font-size:22px;font-weight:800;color:var(--text)}
+.kiosk-sub{font-size:13px;color:var(--muted);margin-top:3px}
+/* Kiosk clock hero */
+.kiosk-clock{font-size:52px;font-weight:800;color:#fff;letter-spacing:.02em;text-align:center;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.kiosk-date{font-size:14px;color:var(--muted);text-align:center;margin-top:2px;letter-spacing:.03em}
+/* Run banner */
+.run-banner{width:100%;max-width:560px;background:linear-gradient(135deg,rgba(26,74,138,.2),rgba(37,99,168,.1));border:2px solid var(--pero-blue2);border-radius:var(--radius);padding:12px 16px}
+.run-banner.no-run{border-color:var(--border);background:var(--card)}
+.run-banner-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.run-banner-product{font-size:18px;font-weight:800;color:var(--text)}
+.run-banner-meta{font-size:12px;color:var(--accent2);margin-top:2px}
+.run-banner-none{font-size:14px;color:var(--muted);font-style:italic}
+/* Scan box */
+.scan-box{width:100%;max-width:560px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.scan-icon{font-size:48px;color:var(--pero-blue3)}
+.scan-label{font-size:16px;font-weight:700}
+.scan-input{width:100%;padding:14px 16px;border-radius:var(--radius);border:2px solid var(--pero-blue2);background:var(--bg2);color:var(--text);font-size:18px;text-align:center;outline:none;caret-color:var(--pero-blue2)}
+.scan-input::placeholder{color:var(--muted);font-size:15px}
+.scan-hint{font-size:12px;color:var(--muted);text-align:center}
+/* Last scan */
+.last-scan{width:100%;max-width:560px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:none}
+.last-scan.show{display:block}
+.last-scan-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.scan-result{display:flex;align-items:center;gap:12px}
+.emp-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.emp-name{font-size:16px;font-weight:600}
+.emp-detail{font-size:12px;color:var(--muted);margin-top:2px}
+.status-badge{padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;margin-left:auto;white-space:nowrap}
+.badge-in{background:#166534;color:#bbf7d0}.light .badge-in{background:#dcfce7;color:#166534}
+.badge-out{background:#7f1d1d;color:#fecaca}.light .badge-out{background:#fee2e2;color:#991b1b}
+.badge-moved{background:#713f12;color:#fde68a}.light .badge-moved{background:#fef3c7;color:#92400e}
+.badge-error{background:#374151;color:#9ca3af}
+/* ══════════════════════════════════════
+   SUPERVISOR
+══════════════════════════════════════ */
+.supervisor{display:flex;height:100%;overflow:hidden}
+.sup-sidebar{width:168px;border-right:1px solid var(--border);background:var(--bg2);padding:12px 8px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;overflow-y:auto}
+.sup-nav-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;border:none;background:transparent;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;width:100%;text-align:left;transition:all .2s;touch-action:manipulation}
+.sup-nav-btn.active,.sup-nav-btn:hover{background:var(--bg3);color:var(--text)}
+.sup-nav-btn.active{color:var(--supervisor2)}
+.sup-nav-btn i{font-size:16px;flex-shrink:0}
+.sup-main{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.sup-section{display:none}
+.sup-section.active{display:block}
+.sup-bottom-nav{display:none}
+/* Line status cards */
+.line-status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.line-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.line-card.has-run{border-color:var(--pero-green)}
+.line-card.on-break{border-color:var(--pero-gold)}
+.line-card-name{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.line-card-product{font-size:15px;font-weight:700;color:var(--text)}
+.line-card-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.line-card-count{font-size:24px;font-weight:800;color:var(--accent2);margin:8px 0 4px}
+.line-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* Bulk action panel */
+.bulk-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.bulk-panel-title{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.bulk-select-bar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.emp-checkbox-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:12px}
+.emp-check-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg3);border-radius:8px;cursor:pointer;touch-action:manipulation}
+.emp-check-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--pero-green);flex-shrink:0;cursor:pointer}
+.emp-check-name{flex:1;font-size:13px;font-weight:500}
+.emp-check-status{font-size:11px;color:var(--muted)}
+.emp-check-time{font-size:11px;color:var(--accent2);flex-shrink:0}
+.bulk-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* LUNCH button — hero size */
+.lunch-btn{width:100%;padding:20px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--pero-gold),#e8a800);color:#1a1a1a;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation;transition:all .2s;letter-spacing:.02em}
+.lunch-btn:active{opacity:.85;transform:scale(.98)}
+.lunch-btn i{font-size:24px}
+/* ══════════════════════════════════════
+   ADMIN
+══════════════════════════════════════ */
+.admin{display:flex;height:100%;overflow:hidden;position:relative}
+.admin-sidebar{width:168px;border-right:1px solid var(--border);background:var(--bg2);padding:12px 8px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;overflow-y:auto}
+.admin-nav-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;border:none;background:transparent;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;width:100%;text-align:left;transition:all .2s;touch-action:manipulation}
+.admin-nav-btn.active,.admin-nav-btn:hover{background:var(--bg3);color:var(--text)}
+.admin-nav-btn.active{color:var(--accent2)}
+.admin-nav-btn i{font-size:16px;flex-shrink:0}
+.admin-bottom-nav{display:none}
+.admin-main{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.section-title{font-size:16px;font-weight:800;margin-bottom:14px;color:var(--text);letter-spacing:.01em}
+/* ── SHARED COMPONENTS ── */
+.form-row{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.form-row label{font-size:13px;font-weight:600;color:var(--text);min-width:100px;flex-shrink:0}
+.form-row input,.form-row select,.form-row textarea{flex:1;padding:9px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;outline:none;min-width:0}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
+.form-row select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%237a9e7a' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;-webkit-appearance:none;appearance:none}
+.btn{padding:9px 14px;border-radius:8px;border:none;font-size:14px;cursor:pointer;transition:all .2s;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;touch-action:manipulation}
+.btn-primary{background:var(--pero-blue2);color:#fff}.btn-primary:active{opacity:.85}
+.btn-blue{background:var(--pero-blue2);color:#fff}.btn-blue:active{opacity:.85}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger)}.btn-danger:active{background:var(--danger);color:#fff}
+.btn-edit{background:transparent;border:1px solid var(--info);color:var(--info)}.btn-edit:active{background:var(--info);color:#fff}
+.btn-success{background:var(--success);color:#fff}.btn-success:active{opacity:.85}
+.btn-warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}.btn-warn:active{background:var(--warn);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}.btn-ghost:active{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-lg{padding:13px 20px;font-size:16px;font-weight:700}
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.panel-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.add-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.add-row input,.add-row select{flex:1;min-width:120px;padding:9px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;outline:none}
+.org-items{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto}
+.org-item{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--bg2);border-radius:6px;font-size:13px;border:1px solid var(--border)}
+.org-item-name{flex:1;font-weight:500}
+.org-empty{font-size:12px;color:var(--muted);padding:8px 0;text-align:center}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:480px}
+th{text-align:left;padding:8px 10px;color:var(--text);font-weight:700;border-bottom:2px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);font-weight:500}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-in{background:#166534;color:#bbf7d0}.light .tag-in{background:#dcfce7;color:#166534}
+.tag-out{background:#374151;color:#9ca3af}.light .tag-out{background:#f3f4f6;color:#6b7280}
+.tag-active{background:rgba(58,138,58,.2);color:var(--accent2)}
+.tag-closed{background:#374151;color:#9ca3af}
+.tag-break{background:#713f12;color:#fde68a}
+.tag-sup{background:rgba(37,99,168,.2);color:var(--supervisor2)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:16px}
+.stat-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.stat-num{font-size:26px;font-weight:800;color:var(--text)}
+.stat-label{font-size:12px;font-weight:600;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.empty-state{color:var(--muted);font-size:13px;text-align:center;padding:16px 0}
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-bar select,.filter-bar input{padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;outline:none}
+.run-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.run-card.active-run{border-color:var(--pero-green)}
+.run-card.break-run{border-color:var(--pero-gold)}
+.run-card-info{flex:1;min-width:0}
+.run-card-product{font-size:14px;font-weight:700}
+.run-card-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.run-card-actions{display:flex;gap:6px;flex-shrink:0}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:640px){
+  :root{--topbar-h:52px;--botnav-h:62px}
+  .topbar-clock{font-size:12px;padding:3px 7px}
+  .logo span{display:none}
+  .topbar{padding:0 10px}
+  .topbar-action-btn span{display:none}
+  .topbar-action-btn{padding:6px 8px}
+  .kiosk{padding:10px 10px 14px;gap:10px}
+  .kiosk-clock{font-size:38px}
+  .scan-box{padding:18px 14px}
+  .scan-icon{font-size:38px}
+  .scan-input{font-size:18px;padding:14px}
+  .admin-sidebar{display:none}
+  .sup-sidebar{display:none}
+  .admin-bottom-nav,.sup-bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:var(--botnav-h);background:var(--bg2);border-top:1px solid var(--border);z-index:100;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .admin-bottom-nav::-webkit-scrollbar,.sup-bottom-nav::-webkit-scrollbar{display:none}
+  .admin-bnav-btn,.sup-bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 12px;border:none;background:transparent;color:var(--muted);font-size:10px;font-weight:500;cursor:pointer;min-width:60px;flex-shrink:0;touch-action:manipulation;transition:color .15s}
+  .admin-bnav-btn i,.sup-bnav-btn i{font-size:20px}
+  .admin-bnav-btn.active,.sup-bnav-btn.active{color:var(--accent2)}
+  .admin-main{padding:12px 10px;padding-bottom:calc(var(--botnav-h) + 12px)}
+  .sup-main{padding:12px 10px;padding-bottom:calc(var(--botnav-h) + 12px)}
+  .form-row{flex-direction:column;align-items:stretch}
+  .form-row label{min-width:unset;margin-bottom:2px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .run-card-actions{width:100%;justify-content:flex-end}
+  .sync-status span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<!-- PIN MODAL -->
+<div class="pin-overlay" id="pin-overlay" style="display:none">
+  <div class="pin-modal">
+    <div class="pin-modal-title" id="pin-title">Supervisor Login</div>
+    <div class="pin-modal-sub" id="pin-sub">Enter your 4-digit PIN</div>
+    <div class="pin-display" id="pin-display">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-error-msg" id="pin-error"></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key pin-clear" onclick="pinClear()"><i class="ti ti-backspace"></i></button>
+      <button class="pin-key pin-zero" onclick="pinKey('0')">0</button>
+    </div>
+    <div class="pin-modal-cancel" onclick="closePinModal()">Cancel</div>
+  </div>
+</div>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="logo"><i class="ti ti-scan"></i> <span>PeopleTracker</span></span>
+    <div class="tab-btns" id="tab-btns">
+      <button class="tab-btn active" onclick="switchTab('kiosk')" id="tab-kiosk">Kiosk</button>
+      <button class="tab-btn supervisor-tab" onclick="supervisorTabClick()" id="tab-supervisor"><i class="ti ti-user-shield"></i> Supervisor</button>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="sync-status" id="sync-status">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span id="sync-text">connecting…</span>
+    </span>
+    <button class="topbar-action-btn btn-topbar-admin" onclick="requestAdminLogin()" id="admin-lock-btn" title="Admin Login"><i class="ti ti-shield-lock"></i></button>
+    <button class="topbar-action-btn btn-topbar-theme" onclick="toggleTheme()" title="Toggle theme"><i class="ti ti-sun" id="theme-icon"></i></button>
+    <span class="topbar-clock" id="topbar-clock">--:--:--</span>
+  </div>
+</div>
+<div class="content">
+<!-- ══ DEVICE SETUP ══ -->
+<div id="view-setup" style="display:none">
+  <div class="device-setup">
+    <i class="ti ti-device-ipad ti-6x device-setup-icon"></i>
+    <div class="device-setup-title">Device Not Assigned</div>
+    <div class="device-setup-sub">This device has been registered but has not been assigned to a production line yet. Please ask your admin to assign a line to this device.</div>
+    <div style="font-size:12px;color:var(--muted)">Device ID:</div>
+    <div class="device-setup-id" id="setup-device-id">—</div>
+    <button class="btn btn-ghost" onclick="bootApp()"><i class="ti ti-refresh"></i> Refresh</button>
+  </div>
+</div>
+<!-- ══ KIOSK ══ -->
+<div id="view-kiosk" class="kiosk" style="display:none">
+  <div class="kiosk-header">
+    <div class="kiosk-title"><i class="ti ti-access-point"></i> Employee Check-In</div>
+    <div class="kiosk-sub" id="kiosk-line-name">Tap your RFID card to clock in or out</div>
+  </div>
+  <div class="kiosk-clock" id="kiosk-clock">--:--:--</div>
+  <div class="kiosk-date" id="kiosk-date"></div>
+  <div class="run-banner no-run" id="kiosk-run-banner">
+    <div class="run-banner-label">Active Production Run</div>
+    <div class="run-banner-none" id="kiosk-run-text">No active run on this line</div>
+  </div>
+  <div class="scan-box">
+    <i class="ti ti-access-point scan-icon"></i>
+    <div class="scan-label">Scan RFID Card</div>
+    <input type="text" id="scan-input" class="scan-input" placeholder="Waiting for card scan…"
+      autocomplete="off" oninput="handleScanInput(this.value)" onkeydown="handleScanKey(event)">
+    <div class="scan-hint">Card reader outputs here · or type UID + Enter</div>
+  </div>
+  <div class="last-scan" id="last-scan">
+    <div class="last-scan-title">Last Scan</div>
+    <div class="scan-result" id="scan-result"></div>
+  </div>
+</div>
+<!-- ══ SUPERVISOR ══ -->
+<div id="view-supervisor" class="supervisor" style="display:none">
+  <div class="sup-sidebar">
+    <button class="sup-nav-btn active" onclick="supNav('runs')" id="snav-runs"><i class="ti ti-player-play"></i>Prod. Runs</button>
+    <button class="sup-nav-btn" onclick="supNav('bulk')" id="snav-bulk"><i class="ti ti-users"></i>Clock In/Out</button>
+    <button class="sup-nav-btn" onclick="supNav('manual')" id="snav-manual"><i class="ti ti-hand-click"></i>Manual Punch</button>
+    <div style="flex:1"></div>
+    <button class="sup-nav-btn" onclick="logoutMode()" style="color:var(--danger)"><i class="ti ti-logout"></i>Lock</button>
+  </div>
+  <nav class="sup-bottom-nav">
+    <button class="sup-bnav-btn active" onclick="supNav('runs')" id="sbnav-runs"><i class="ti ti-player-play"></i><span>Runs</span></button>
+    <button class="sup-bnav-btn" onclick="supNav('bulk')" id="sbnav-bulk"><i class="ti ti-users"></i><span>Clock</span></button>
+    <button class="sup-bnav-btn" onclick="supNav('manual')" id="sbnav-manual"><i class="ti ti-hand-click"></i><span>Punch</span></button>
+    <button class="sup-bnav-btn" onclick="logoutMode()" style="color:var(--danger)"><i class="ti ti-logout"></i><span>Lock</span></button>
+  </nav>
+  <div class="sup-main">
+    <!-- PROD RUNS (supervisor) -->
+    <div class="sup-section active" id="ssec-runs">
+      <div class="section-title">Production Runs — <span id="sup-line-label" style="color:var(--accent2)">All Lines</span></div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-plus" style="color:var(--accent)"></i> Start New Run</div>
+        <div class="form-row"><label>Line</label><div id="sup-line-display" style="flex:1;padding:9px 10px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);font-size:14px;color:var(--accent2)">Loading…</div></div>
+        <div class="form-row"><label>Product</label>
+          <select id="sup-run-product" onchange="supProductSelected()"><option value="">Select product…</option></select>
+        </div>
+        <div class="form-row"><label>PO</label><input id="sup-run-po" placeholder="Optional"></div>
+        <div class="form-row"><label>Notes</label><input id="sup-run-notes" placeholder="Optional"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary btn-lg" onclick="supStartRun()"><i class="ti ti-player-play"></i> Start Run</button>
+        </div>
+      </div>
+      <div id="sup-active-run-panel"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">Run History</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Line</th><th>Product</th><th>PO</th><th>Cost Center</th><th>Phase</th><th>Started</th><th>Ended</th><th>Status</th></tr></thead>
+        <tbody id="sup-runs-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- BULK CLOCK IN/OUT (supervisor) -->
+    <div class="sup-section" id="ssec-bulk">
+      <div class="section-title">Clock In / Out</div>
+      <!-- Lunch button hero -->
+      <button class="lunch-btn" onclick="supLunch()" id="lunch-btn">
+        <i class="ti ti-coffee"></i> LUNCH BREAK — Clock Out All
+      </button>
+      <div style="margin:16px 0 8px;font-size:13px;color:var(--muted)">Or select specific employees:</div>
+      <div class="bulk-panel">
+        <div class="bulk-panel-title">
+          <span>Employees on this line</span>
+          <span id="bulk-checked-count" style="font-size:12px;color:var(--accent2)">0 selected</span>
+        </div>
+        <div class="bulk-select-bar">
+          <button class="btn btn-ghost btn-sm" onclick="bulkSelectAll()"><i class="ti ti-check"></i> Select All</button>
+          <button class="btn btn-ghost btn-sm" onclick="bulkSelectNone()"><i class="ti ti-x"></i> None</button>
+          <button class="btn btn-ghost btn-sm" onclick="bulkSelectClockedIn()"><i class="ti ti-login"></i> Clocked In</button>
+          <button class="btn btn-ghost btn-sm" onclick="bulkSelectClockedOut()"><i class="ti ti-logout"></i> Clocked Out</button>
+        </div>
+        <div class="emp-checkbox-list" id="bulk-emp-list"></div>
+        <div class="bulk-actions">
+          <button class="btn btn-success" onclick="bulkClockIn()"><i class="ti ti-login"></i> Clock In Selected</button>
+          <button class="btn btn-danger" onclick="bulkClockOut('WORK')"><i class="ti ti-logout"></i> Clock Out Selected</button>
+        </div>
+      </div>
+    </div>
+    <!-- MANUAL PUNCH (supervisor) -->
+    <div class="sup-section" id="ssec-manual">
+      <div class="section-title">Manual Punch</div>
+      <div class="panel">
+        <div class="panel-title">Search Employee (this line only)</div>
+        <div class="form-row"><label>Search</label><input id="sup-mp-search" placeholder="Name or card UID" oninput="supMpSearch(this.value)"></div>
+        <div id="sup-mp-results" style="margin-bottom:10px"></div>
+        <div class="form-row"><label>Clock In Time</label><input type="datetime-local" id="sup-mp-in"></div>
+        <div class="form-row"><label>Clock Out Time</label><input type="datetime-local" id="sup-mp-out"></div>
+        <div class="form-row"><label>Notes</label><input id="sup-mp-notes" placeholder="Reason for manual punch"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+          <button class="btn btn-primary" onclick="supManualPunch()"><i class="ti ti-check"></i> Save Punch</button>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">Recent Punches on This Line</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody id="sup-punch-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<!-- ══ ADMIN ══ -->
+<div id="view-admin" class="admin" style="display:none">
+  <div class="admin-sidebar">
+    <button class="admin-nav-btn active" onclick="adminNav('dashboard')" id="anav-dashboard"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="admin-nav-btn" onclick="adminNav('employees')" id="anav-employees"><i class="ti ti-users"></i>Employees</button>
+    <button class="admin-nav-btn" onclick="adminNav('products')" id="anav-products"><i class="ti ti-package"></i>Products</button>
+    <button class="admin-nav-btn" onclick="adminNav('lists')" id="anav-lists"><i class="ti ti-list"></i>Lists</button>
+    <button class="admin-nav-btn" onclick="adminNav('lines')" id="anav-lines"><i class="ti ti-minus"></i>Lines</button>
+    <button class="admin-nav-btn" onclick="adminNav('devices')" id="anav-devices"><i class="ti ti-device-ipad"></i>Devices</button>
+    <button class="admin-nav-btn" onclick="adminNav('users')" id="anav-users"><i class="ti ti-shield-lock"></i>Users</button>
+    <button class="admin-nav-btn" onclick="adminNav('attendance')" id="anav-attendance"><i class="ti ti-report-analytics"></i>Attendance</button>
+    <button class="admin-nav-btn" onclick="adminNav('export')" id="anav-export"><i class="ti ti-download"></i>Export</button>
+    <div style="flex:1"></div>
+    <button class="admin-nav-btn" onclick="logoutMode()" style="color:var(--danger)"><i class="ti ti-logout"></i>Lock</button>
+  </div>
+  <nav class="admin-bottom-nav">
+    <button class="admin-bnav-btn active" onclick="adminNav('dashboard')" id="bnav-dashboard"><i class="ti ti-layout-dashboard"></i><span>Dash</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('employees')" id="bnav-employees"><i class="ti ti-users"></i><span>Staff</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('products')" id="bnav-products"><i class="ti ti-package"></i><span>Products</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('lists')" id="bnav-lists"><i class="ti ti-list"></i><span>Lists</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('lines')" id="bnav-lines"><i class="ti ti-minus"></i><span>Lines</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('devices')" id="bnav-devices"><i class="ti ti-device-ipad"></i><span>Devices</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('users')" id="bnav-users"><i class="ti ti-shield-lock"></i><span>Users</span></button>
+    <button class="admin-bnav-btn" onclick="adminNav('attendance')" id="bnav-attendance"><i class="ti ti-report-analytics"></i><span>Log</span></button>
+  </nav>
+  <div class="admin-main">
+    <!-- DASHBOARD -->
+    <div class="admin-section active" id="asec-dashboard">
+      <div class="section-title">Dashboard</div>
+      <div class="stats-grid" id="admin-stats"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">Active Runs</div>
+      <div id="admin-active-runs"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 8px">Currently Clocked In</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Employee</th><th>Line</th><th>Product</th><th>Clocked In</th><th>Duration</th><th></th></tr></thead>
+        <tbody id="admin-clocked-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- EMPLOYEES -->
+    <div class="admin-section" id="asec-employees">
+      <div class="section-title">Employees</div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-plus" style="color:var(--accent)"></i> Add Employee</div>
+        <div class="form-row"><label>First Name *</label><input id="emp-first" placeholder="First name"></div>
+        <div class="form-row"><label>Last Name *</label><input id="emp-last" placeholder="Last name"></div>
+        <div class="form-row"><label>Employee ID *</label><input id="emp-empid" placeholder="e.g. EMP001"></div>
+        <div class="form-row"><label>Card UID *</label><input id="emp-uid" placeholder="Scan card or enter UID"></div>
+        <div class="form-row"><label>Department</label><input id="emp-dept" placeholder="Optional"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="addEmployee()"><i class="ti ti-plus"></i> Add Employee</button>
+        </div>
+      </div>
+      <div id="emp-edit-panel"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Emp ID</th><th>Card UID</th><th>Department</th><th>Status</th><th></th></tr></thead>
+        <tbody id="emp-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- PRODUCTS -->
+    <div class="admin-section" id="asec-products">
+      <div class="section-title">Product Catalog</div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-plus" style="color:var(--accent)"></i> Add Product</div>
+        <div class="form-row"><label>Product Name *</label><input id="prod-name" placeholder="e.g. Zucchini 5lb Bag"></div>
+        <div class="form-row"><label>Product ID *</label><input id="prod-id" placeholder="e.g. SKU-1042"></div>
+        <div class="form-row"><label>PO</label><input id="prod-po" placeholder="Purchase order number (optional)"></div>
+        <div class="form-row"><label>Notes</label><input id="prod-notes" placeholder="Optional"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="addProduct()"><i class="ti ti-plus"></i> Add Product</button>
+        </div>
+      </div>
+      <div id="prod-edit-panel"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product Name</th><th>Product ID</th><th>PO</th><th>Country</th><th>Status</th><th></th></tr></thead>
+        <tbody id="prod-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- LISTS (cost centers + phases) -->
+    <div class="admin-section" id="asec-lists">
+      <div class="section-title">Cost Centers &amp; Phases</div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-building" style="color:var(--accent)"></i> Cost Centers</div>
+        <div class="add-row"><input id="new-cc" placeholder="Cost center name"><button class="btn btn-primary btn-sm" onclick="addListItem('cc')"><i class="ti ti-plus"></i> Add</button></div>
+        <div class="org-items" id="cc-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-layers" style="color:var(--info)"></i> Phases</div>
+        <div class="add-row"><input id="new-phase" placeholder="Phase name"><button class="btn btn-primary btn-sm" onclick="addListItem('phase')"><i class="ti ti-plus"></i> Add</button></div>
+        <div class="org-items" id="phase-list"></div>
+      </div>
+    </div>
+    <!-- LINES -->
+    <div class="admin-section" id="asec-lines">
+      <div class="section-title">Production Lines</div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-plus" style="color:var(--accent)"></i> Add Line</div>
+        <div class="add-row"><input id="new-line" placeholder="Line name (e.g. Line A)"><button class="btn btn-primary btn-sm" onclick="addLine()"><i class="ti ti-plus"></i> Add</button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Line Name</th><th>Status</th><th></th></tr></thead>
+        <tbody id="lines-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- DEVICES -->
+    <div class="admin-section" id="asec-devices">
+      <div class="section-title">Device Management</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Assign each iPad to a production line. Each device auto-registers on first load.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Device Label</th><th>Device ID</th><th>Assigned Line</th><th>Last Seen</th><th>Line</th><th>Actions</th></tr></thead>
+        <tbody id="devices-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- USERS -->
+    <div class="admin-section" id="asec-users">
+      <div class="section-title">User Management</div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-plus" style="color:var(--accent)"></i> Add User</div>
+        <div class="form-row"><label>Username *</label><input id="user-name" placeholder="e.g. John Smith"></div>
+        <div class="form-row"><label>Role *</label>
+          <select id="user-role">
+            <option value="supervisor">Supervisor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-row"><label>PIN *</label><input id="user-pin" type="password" maxlength="4" placeholder="4 digits" inputmode="numeric"></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="addUser()"><i class="ti ti-plus"></i> Add User</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody id="users-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- ATTENDANCE -->
+    <div class="admin-section" id="asec-attendance">
+      <div class="section-title">Attendance Log</div>
+      <div class="filter-bar">
+        <select id="att-filter-line"><option value="">All Lines</option></select>
+        <select id="att-filter-type"><option value="">All Types</option><option>WORK</option><option>LUNCH</option><option>TRANSFER</option><option>END_RUN</option><option>MANUAL</option></select>
+        <input type="date" id="att-filter-date">
+        <button class="btn btn-ghost btn-sm" onclick="loadAttendance()"><i class="ti ti-filter"></i> Filter</button>
+        <button class="btn btn-primary btn-sm" onclick="exportAttendanceCSV()"><i class="ti ti-file-spreadsheet"></i> CSV</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Employee</th><th>Line</th><th>Clock In</th><th>Clock Out</th><th>Duration</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody id="att-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- EXPORT -->
+    <div class="admin-section" id="asec-export">
+      <div class="section-title">Export</div>
+      <div class="panel">
+        <div class="panel-title">Attendance CSV</div>
+        <div class="form-row"><label>Date From</label><input type="date" id="exp-from"></div>
+        <div class="form-row"><label>Date To</label><input type="date" id="exp-to"></div>
+        <button class="btn btn-primary" onclick="exportAttendanceCSV()"><i class="ti ti-file-spreadsheet"></i> Download CSV</button>
+      </div>
+      <div class="panel" style="border:1px solid var(--danger)">
+        <div class="panel-title" style="color:var(--danger)"><i class="ti ti-alert-triangle"></i> Danger Zone</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Clear local device storage. Does not affect Azure SQL data.</p>
+        <button class="btn btn-danger" onclick="clearLocalStorage()"><i class="ti ti-trash"></i> Clear Local Storage</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /content -->
+</div><!-- /app -->
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════
+   CONFIG & STATE
+═══════════════════════════════════════════════════ */
+const API = (localStorage.getItem('shiftscan_api') || 'https://shiftscan-api-eyhqc8fxajgzdngw.centralus-01.azurewebsites.net').replace(/\/+$/, '');
+let dark = true;
+let currentMode = 'kiosk';   // kiosk | supervisor | admin
+let currentUser = null;       // { id, username, role }
+let pinTarget = null;         // which tab we're unlocking
+let pinBuffer = '';
+let deviceId = '';
+let deviceLineId = null;
+let deviceLineName = '';
+let appData = { employees:[], products:[], lines:[], costcenters:[], phases:[], devices:[] };
+let activeRun = null;
+let clockedInOnLine = [];
+let syncInterval = null;
+let scanBuffer = '';
+let scanTimer = null;
+let lastScanUID = '';
+let lastScanTime = 0;
+const SCAN_DEBOUNCE_MS = 4000; // ignore same card within 4 seconds
+let selectedManualEmp = null;
+let editingEmpId = null;
+let editingProdId = null;
+const COLOURS = ['#3a8a3a','#2563a8','#c8960a','#22c55e','#ef4444','#a78bfa','#38bdf8','#f97316'];
+/* ═══════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════ */
+function parseNaive(d) {
+  // Treat the stored timestamp as literal wall-clock time. Strips any trailing
+  // Z / +hh:mm offset so the browser does NOT re-convert to the iPad's timezone.
+  if (!d) return null;
+  const s = String(d).replace('Z','').replace(/[+-]\d{2}:\d{2}$/,'');
+  const [datePart, timePart=''] = s.split(/[T ]/);
+  const [y,mo,dd] = datePart.split('-').map(Number);
+  const [hh=0,mi=0,se=0] = timePart.split(':').map(v=>parseInt(v,10)||0);
+  return new Date(y,(mo||1)-1,dd||1,hh,mi,se);
+}
+function fmtTime(d)  { const dt=parseNaive(d); return dt ? dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—'; }
+function fmtDate(d)  { const dt=parseNaive(d); return dt ? dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—'; }
+function fmtShort(d) { const dt=parseNaive(d); return dt ? dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '—'; }
+function fmtDateTime(d) { return d ? fmtDate(d) + ' ' + fmtShort(d) : '—'; }
+// For fields STORED AS UTC (run opened_at, device last_seen): convert to local.
+// (clock_in/clock_out are stored as LOCAL wall-clock and use fmtDateTime/parseNaive above.)
+function fmtDateTimeUTC(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+       + ' ' + dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+function elapsed(ts) {
+  const m = Math.floor((Date.now() - new Date(ts)) / 60000);
+  return m < 60 ? m + 'm' : Math.floor(m/60) + 'h ' + (m%60) + 'm';
+}
+function durationMins(t1, t2) { return t1 && t2 ? Math.round((new Date(t2) - new Date(t1)) / 60000) : null; }
+function fmtDuration(mins) {
+  if (mins === null || mins === undefined) return '—';
+  return mins < 60 ? mins + 'm' : Math.floor(mins/60) + 'h ' + (mins%60) + 'm';
+}
+function initials(fn, ln) { return ((fn||'')[0]||('')).toUpperCase() + ((ln||'')[0]||('')).toUpperCase(); }
+function empColor(i) { return COLOURS[Math.abs(i||0) % COLOURS.length]; }
+function toLocalDatetimeInput(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  const pad = n => String(n).padStart(2,'0');
+  return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+}
+function showToast(msg, type='info') {
+  const t = document.createElement('div');
+  const colors = {info:'var(--info)',success:'var(--success)',error:'var(--danger)',warn:'var(--warn)'};
+  t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid ${colors[type]||colors.info};color:var(--text);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:2000;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:90vw;text-align:center`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+/* ═══════════════════════════════════════════════════
+   API CALLS
+═══════════════════════════════════════════════════ */
+async function apiFetch(path, opts={}) {
+  try {
+    const r = await fetch(API + path, {
+      headers:{'Content-Type':'application/json'},
+      ...opts
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(()=>({error:'Network error'}));
+      throw new Error(err.error || 'Request failed');
+    }
+    return await r.json();
+  } catch(e) {
+    setSyncStatus('error');
+    throw e;
+  }
+}
+/* ═══════════════════════════════════════════════════
+   CLOCK
+═══════════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const dateStr = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const el = document.getElementById('topbar-clock');
+  if (el) el.textContent = timeStr;
+  const kc = document.getElementById('kiosk-clock');
+  if (kc) kc.textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const kd = document.getElementById('kiosk-date');
+  if (kd) kd.textContent = dateStr;
+}
+setInterval(updateClock, 1000);
+updateClock();
+/* ═══════════════════════════════════════════════════
+   SYNC STATUS
+═══════════════════════════════════════════════════ */
+function setSyncStatus(state) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  if (!dot || !txt) return;
+  const map = {
+    ok:      ['var(--success)', 'synced'],
+    error:   ['var(--danger)',  'sync error'],
+    syncing: ['var(--warn)',    'syncing…'],
+    off:     ['var(--muted)',   'offline'],
+    connecting: ['var(--info)', 'connecting…']
+  };
+  const [color, label] = map[state] || map.off;
+  dot.style.background = color;
+  txt.textContent = label;
+}
+/* ═══════════════════════════════════════════════════
+   DEVICE REGISTRATION
+═══════════════════════════════════════════════════ */
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem('shiftscan_device_id');
+  if (!id) {
+    id = 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+    localStorage.setItem('shiftscan_device_id', id);
+  }
+  return id;
+}
+async function bootApp() {
+  setSyncStatus('connecting');
+  deviceId = getOrCreateDeviceId();
+  document.getElementById('setup-device-id').textContent = deviceId;
+  try {
+    // Register device
+    const dev = await apiFetch('/devices/register', {
+      method:'POST',
+      body: JSON.stringify({ device_id: deviceId, device_label: localStorage.getItem('shiftscan_device_label') || null })
+    });
+    if (!dev.line_id) {
+      // Not assigned — show setup screen
+      showView('setup');
+      setSyncStatus('off');
+      return;
+    }
+    deviceLineId = dev.line_id;
+    deviceLineName = dev.line_name || '';
+    localStorage.setItem('shiftscan_device_label', dev.device_label || '');
+    // Load all reference data
+    await loadAppData();
+    // Tabs are PIN-gated — do NOT show here; shown only after successful auth
+    // Show kiosk
+    showView('kiosk');
+    updateKioskRun();
+    setSyncStatus('ok');
+    // Start polling
+    startSyncPolling();
+  } catch(e) {
+    showToast('Cannot connect to server: ' + e.message, 'error');
+    setSyncStatus('error');
+    // Still show kiosk in offline mode
+    showView('kiosk');
+  }
+}
+async function loadAppData() {
+  const [employees, products, lines, ccs, phases] = await Promise.all([
+    apiFetch('/employees'),
+    apiFetch('/products'),
+    apiFetch('/lines'),
+    apiFetch('/costcenters'),
+    apiFetch('/phases')
+  ]);
+  appData.employees   = employees  || [];
+  appData.products    = products   || [];
+  appData.lines       = lines      || [];
+  appData.costcenters = ccs        || [];
+  appData.phases      = phases     || [];
+}
+/* ═══════════════════════════════════════════════════
+   SYNC POLLING (every 5 seconds)
+═══════════════════════════════════════════════════ */
+function startSyncPolling() {
+  if (syncInterval) clearInterval(syncInterval);
+  syncInterval = setInterval(pollSync, 5000);
+  pollSync();
+}
+async function pollSync() {
+  if (!deviceLineId) return;
+  try {
+    const data = await apiFetch('/sync/line/' + deviceLineId);
+    activeRun = data.run || null;
+    clockedInOnLine = data.clocked_in || [];
+    setSyncStatus('ok');
+    updateKioskRun();
+    if (currentMode === 'supervisor') {
+      renderSupActivRunPanel();
+      renderBulkEmpList();
+    }
+    if (currentMode === 'admin') {
+      const active = document.querySelector('.admin-nav-btn.active');
+      if (active && active.id === 'anav-dashboard') renderAdminDashboard();
+    }
+  } catch(e) {
+    setSyncStatus('error');
+  }
+}
+/* ═══════════════════════════════════════════════════
+   VIEW SWITCHING
+═══════════════════════════════════════════════════ */
+function showView(view) {
+  ['setup','kiosk','supervisor','admin'].forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if (el) el.style.display = v === view ? (v === 'kiosk' ? 'flex' : 'flex') : 'none';
+  });
+  if (view === 'kiosk') {
+    setTimeout(() => { const si = document.getElementById('scan-input'); if (si) si.focus(); }, 100);
+  }
+}
+function switchTab(tab) {
+  currentMode = tab;
+  ['kiosk','supervisor'].forEach(t => {
+    document.getElementById('tab-' + t)?.classList.toggle('active', t === tab);
+  });
+  showView(tab);
+  if (tab === 'supervisor') { supNav('runs'); refreshSupData(); }
+  if (tab === 'admin')      { adminNav('dashboard'); refreshAdminData(); }
+  if (tab === 'kiosk')      { updateKioskRun(); }
+}
+function requestTab(tab) {
+  pinTarget = tab;
+  const titles = { supervisor:'Supervisor Login', admin:'Admin Login' };
+  document.getElementById('pin-title').textContent = titles[tab] || 'Login';
+  document.getElementById('pin-sub').textContent = 'Enter your 4-digit PIN';
+  openPinModal();
+}
+function supervisorTabClick() {
+  // If already authenticated as supervisor or admin, switch directly without re-prompting
+  if (currentUser && (currentUser.role === 'supervisor' || currentUser.role === 'admin')) {
+    switchTab('supervisor');
+  } else {
+    requestTab('supervisor');
+  }
+}
+function requestAdminLogin() {
+  pinTarget = 'admin';
+  document.getElementById('pin-title').textContent = 'Admin Login';
+  document.getElementById('pin-sub').textContent = 'Enter your 4-digit admin PIN';
+  openPinModal();
+}
+function logoutMode() {
+  currentUser = null;
+  // Tabs are always visible; just return to kiosk on logout
+  switchTab('kiosk');
+}
+/* ═══════════════════════════════════════════════════
+   PIN MODAL
+═══════════════════════════════════════════════════ */
+function openPinModal() {
+  pinBuffer = '';
+  updatePinDisplay();
+  document.getElementById('pin-error').textContent = '';
+  document.getElementById('pin-overlay').style.display = 'flex';
+}
+function closePinModal() {
+  document.getElementById('pin-overlay').style.display = 'none';
+  pinBuffer = '';
+  pinTarget = null;
+}
+function pinKey(d) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += d;
+  updatePinDisplay();
+  if (pinBuffer.length === 4) setTimeout(submitPin, 100);
+}
+function pinClear() {
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDisplay();
+  document.getElementById('pin-error').textContent = '';
+}
+function updatePinDisplay() {
+  for (let i=0;i<4;i++) {
+    const dot = document.getElementById('pd'+i);
+    dot.classList.toggle('filled', i < pinBuffer.length);
+    dot.classList.remove('error');
+  }
+}
+async function submitPin() {
+  try {
+    setSyncStatus('syncing');
+    const user = await apiFetch('/auth/login', { method:'POST', body: JSON.stringify({ pin: pinBuffer }) });
+    // Enforce role match
+    if (pinTarget === 'admin' && user.role !== 'admin') {
+      pinError('Admin access required');
+      return;
+    }
+    if (pinTarget === 'supervisor' && user.role !== 'supervisor' && user.role !== 'admin') {
+      pinError('Invalid PIN');
+      return;
+    }
+    currentUser = user;
+    const targetTab = pinTarget || user.role;
+    closePinModal();
+    if (user.role === 'admin') {
+      if (!appData.employees.length) { try { await loadAppData(); } catch(e) {} }
+    }
+    switchTab(targetTab);
+    setSyncStatus('ok');
+  } catch(e) {
+    pinError('Invalid PIN');
+  }
+}
+function pinError(msg) {
+  document.getElementById('pin-error').textContent = msg;
+  for (let i=0;i<4;i++) {
+    const dot = document.getElementById('pd'+i);
+    dot.classList.add('error');
+    dot.classList.remove('filled');
+  }
+  pinBuffer = '';
+  setTimeout(updatePinDisplay, 800);
+}
+/* ═══════════════════════════════════════════════════
+   KIOSK
+═══════════════════════════════════════════════════ */
+function updateKioskRun() {
+  const banner = document.getElementById('kiosk-run-banner');
+  const text   = document.getElementById('kiosk-run-text');
+  const lineName = document.getElementById('kiosk-line-name');
+  if (lineName) lineName.textContent = deviceLineName ? 'Line: ' + deviceLineName : 'Tap your RFID card to clock in or out';
+  if (!activeRun) {
+    banner.className = 'run-banner no-run';
+    text.className = 'run-banner-none';
+    text.textContent = 'No active run on this line';
+    return;
+  }
+  banner.className = 'run-banner' + (activeRun.status === 'on_break' ? ' on-break' : '');
+  text.className = 'run-banner-product';
+  text.innerHTML = `${activeRun.product_name} <span style="color:var(--accent2);font-size:14px">(${activeRun.product_code})</span><div class="run-banner-meta">PO: ${activeRun.po} ${activeRun.status === 'on_break' ? '· <span style="color:var(--warn)">ON BREAK</span>' : ''}</div>`;
+}
+function handleScanInput(v) {
+  clearTimeout(scanTimer); scanBuffer = v;
+  scanTimer = setTimeout(() => {
+    if (scanBuffer.trim().length >= 4) processCardUID(scanBuffer.trim());
+    document.getElementById('scan-input').value = '';
+    scanBuffer = '';
+  }, 300);
+}
+function handleScanKey(e) {
+  if (e.key === 'Enter') {
+    clearTimeout(scanTimer);
+    const v = document.getElementById('scan-input').value.trim();
+    if (v.length >= 4) processCardUID(v);
+    document.getElementById('scan-input').value = '';
+    scanBuffer = '';
+  }
+}
+async function processCardUID(uid) {
+  if (!uid) return;
+  // Debounce: ignore same card scanned within 4 seconds
+  const now = Date.now();
+  if (uid === lastScanUID && (now - lastScanTime) < SCAN_DEBOUNCE_MS) return;
+  lastScanUID = uid;
+  lastScanTime = now;
+  if (!deviceLineId) { showScanResult(null, uid, 'Device not assigned to a line', 'badge-error'); return; }
+  try {
+    const emp = await apiFetch('/employees/uid/' + encodeURIComponent(uid));
+    if (!emp) { showScanResult(null, uid, 'Unknown card — register in Admin → Employees', 'badge-error'); return; }
+    // Check if already clocked in on this line
+    const existing = clockedInOnLine.find(c => c.emp_id === emp.emp_id);
+    if (existing) {
+      // Clock OUT
+      await apiFetch('/attendance/clockout', {
+        method:'POST',
+        body: JSON.stringify({ emp_id: emp.emp_id, line_id: deviceLineId, punch_type:'WORK' })
+      });
+      showScanResult(emp, uid, 'Clocked Out', 'badge-out');
+    } else {
+      // Check if clocked in elsewhere (transfer)
+      if (!activeRun) { showScanResult(emp, uid, 'No active run on this line', 'badge-error'); return; }
+      const allLines = await apiFetch('/attendance?emp_id=' + encodeURIComponent(emp.emp_id));
+      const otherLine = allLines.find(a => a.clock_out === null && a.line_id !== deviceLineId && a.punch_type === 'WORK');
+      if (otherLine) {
+        // Transfer from other line
+        await apiFetch('/attendance/transfer', {
+          method:'POST',
+          body: JSON.stringify({ emp_id: emp.emp_id, from_line_id: otherLine.line_id, to_line_id: deviceLineId, to_run_id: activeRun.id })
+        });
+        showScanResult(emp, uid, 'Transferred to ' + deviceLineName, 'badge-moved');
+      } else {
+        // Clock IN
+        await apiFetch('/attendance/clockin', {
+          method:'POST',
+          body: JSON.stringify({ emp_id: emp.emp_id, run_id: activeRun.id, line_id: deviceLineId, punch_type:'WORK' })
+        });
+        showScanResult(emp, uid, 'Clocked In', 'badge-in');
+      }
+    }
+    pollSync();
+  } catch(e) {
+    showScanResult(null, uid, e.message || 'Error processing scan', 'badge-error');
+  }
+}
+function showScanResult(emp, uid, msg, badge) {
+  const el = document.getElementById('last-scan');
+  el.classList.add('show');
+  if (!emp) {
+    document.getElementById('scan-result').innerHTML = `<div class="emp-avatar" style="background:#374151;color:#9ca3af;font-size:18px"><i class="ti ti-user-x"></i></div><div style="flex:1"><div class="emp-name">${uid||'Unknown'}</div><div class="emp-detail" style="color:var(--warn)">${msg}</div></div>`;
+    return;
+  }
+  const idx = appData.employees.findIndex(e => e.emp_id === emp.emp_id);
+  const color = empColor(idx);
+  document.getElementById('scan-result').innerHTML = `
+    <div class="emp-avatar" style="background:${color}22;color:${color}">${initials(emp.first_name, emp.last_name)}</div>
+    <div style="flex:1">
+      <div class="emp-name">${emp.first_name} ${emp.last_name}</div>
+      <div class="emp-detail">${emp.emp_id}${activeRun ? ' · <span style="color:var(--accent2)">' + activeRun.product_name + '</span>' : ''}</div>
+    </div>
+    <span class="status-badge ${badge}">${msg}</span>`;
+}
+/* ═══════════════════════════════════════════════════
+   SUPERVISOR
+═══════════════════════════════════════════════════ */
+function supNav(s) {
+  document.querySelectorAll('.sup-section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.sup-nav-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.sup-bnav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('ssec-' + s).classList.add('active');
+  document.getElementById('snav-' + s)?.classList.add('active');
+  document.getElementById('sbnav-' + s)?.classList.add('active');
+  if (s === 'runs')   { renderSupRunsSection(); }
+  if (s === 'bulk')   { renderBulkEmpList(); }
+  if (s === 'manual') { loadSupManualPunches(); }
+}
+async function refreshSupData() {
+  await pollSync();
+  renderSupRunsSection();
+}
+function renderSupRunsSection() {
+  // Set line display
+  document.getElementById('sup-line-display').textContent = deviceLineName || '—';
+  document.getElementById('sup-line-label').textContent = deviceLineName || 'All Lines';
+  // Populate product dropdown
+  const ps = document.getElementById('sup-run-product');
+  const cur = ps.value;
+  ps.innerHTML = '<option value="">Select product…</option>';
+  appData.products.filter(p=>p.active).forEach(p => {
+    ps.innerHTML += `<option value="${p.id}" data-po="${p.po}">${p.product_name} (${p.product_id})</option>`;
+  });
+  ps.value = cur;
+  // Populate cc and phase
+  // cost center and phase removed from supervisor form
+  renderSupActivRunPanel();
+  loadSupRunHistory();
+}
+function supProductSelected() {
+  const sel = document.getElementById('sup-run-product');
+  const opt = sel.options[sel.selectedIndex];
+  const po = opt?.dataset?.po || '';
+  document.getElementById('sup-run-po').value = po || '';
+}
+async function supStartRun() {
+  if (!deviceLineId) { showToast('Device not assigned to a line', 'error'); return; }
+  const productId = document.getElementById('sup-run-product').value;
+  const notes = document.getElementById('sup-run-notes').value.trim();
+  if (!productId) { showToast('Select a product', 'warn'); return; }
+  try {
+    await apiFetch('/runs', {
+      method:'POST',
+      body: JSON.stringify({
+        line_id: deviceLineId,
+        product_id: parseInt(productId),
+        cost_center_id: null,
+        phase_id: null,
+        opened_by: currentUser?.id || null,
+        notes: notes || null
+      })
+    });
+    showToast('Run started!', 'success');
+    document.getElementById('sup-run-product').value = '';
+    document.getElementById('sup-run-po').value = '';
+    document.getElementById('sup-run-notes').value = '';
+    await pollSync();
+    renderSupActivRunPanel();
+    loadSupRunHistory();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+function renderSupActivRunPanel() {
+  const el = document.getElementById('sup-active-run-panel');
+  if (!el) return;
+  if (!activeRun) {
+    el.innerHTML = '<div class="panel"><div class="empty-state"><i class="ti ti-player-stop" style="font-size:24px;display:block;margin-bottom:8px"></i>No active run on this line</div></div>';
+    return;
+  }
+  const statusColor = activeRun.status === 'on_break' ? 'var(--warn)' : 'var(--success)';
+  el.innerHTML = `
+    <div class="panel" style="border-color:${statusColor}">
+      <div class="panel-title" style="color:${statusColor}"><i class="ti ti-player-play"></i> Active Run</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px">
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Product</div><div style="font-weight:700">${activeRun.product_name} (${activeRun.product_code})</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">PO</div><div style="font-weight:600">${activeRun.po}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Cost Center</div><div>${activeRun.cost_center_name||'—'}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Phase</div><div>${activeRun.phase_name||'—'}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Started</div><div style="font-size:12px">${fmtDateTimeUTC(activeRun.opened_at)}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Clocked In</div><div style="font-weight:700;color:var(--accent2)">${clockedInOnLine.length} employees</div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-warn" onclick="supEndRun(false)"><i class="ti ti-player-stop"></i> End Run</button>
+        <button class="btn btn-blue" onclick="supEndRun(true)"><i class="ti ti-arrow-right"></i> End &amp; Start New (keep staff)</button>
+      </div>
+    </div>`;
+}
+async function supEndRun(keepEmployees) {
+  if (!activeRun) return;
+  const confirm1 = window.confirm(keepEmployees ? 'End this run and keep employees clocked in for the next run?' : 'End this run and clock out all employees?');
+  if (!confirm1) return;
+  try {
+    if (keepEmployees) {
+      // First close current run, get new run id from next step
+      await apiFetch('/runs/' + activeRun.id + '/close', {
+        method:'PUT',
+        body: JSON.stringify({ closed_by: currentUser?.id || null, carry_employees: false })
+      });
+      showToast('Run ended. Start a new run — employees will be auto-clocked in.', 'info');
+    } else {
+      await apiFetch('/runs/' + activeRun.id + '/close', {
+        method:'PUT',
+        body: JSON.stringify({ closed_by: currentUser?.id || null, carry_employees: false })
+      });
+      showToast('Run ended. All employees clocked out.', 'success');
+    }
+    await pollSync();
+    renderSupActivRunPanel();
+    loadSupRunHistory();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+async function loadSupRunHistory() {
+  if (!deviceLineId) return;
+  try {
+    const runs = await apiFetch('/runs?line_id=' + deviceLineId);
+    const tbody = document.getElementById('sup-runs-tbody');
+    if (!runs.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No runs yet</td></tr>'; return; }
+    tbody.innerHTML = runs.map(r => `<tr>
+      <td>${r.line_name}</td>
+      <td style="font-weight:600">${r.product_name} (${r.product_code})</td>
+      <td>${r.po}</td>
+      <td>${r.cost_center_name||'—'}</td>
+      <td>${r.phase_name||'—'}</td>
+      <td style="font-size:12px">${fmtDateTimeUTC(r.opened_at)}</td>
+      <td style="font-size:12px">${r.closed_at ? fmtDateTime(r.closed_at) : '—'}</td>
+      <td><span class="tag ${r.status==='active'?'tag-active':r.status==='on_break'?'tag-break':'tag-closed'}">${r.status}</span></td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+/* Lunch button */
+async function supLunch() {
+  if (!deviceLineId) return;
+  if (!clockedInOnLine.length) { showToast('No employees clocked in on this line', 'warn'); return; }
+  if (!window.confirm('Clock out all ' + clockedInOnLine.length + ' employee(s) for lunch?')) return;
+  try {
+    await apiFetch('/attendance/bulk-clockout', {
+      method:'POST',
+      body: JSON.stringify({ line_id: deviceLineId, punch_type:'LUNCH' })
+    });
+    if (activeRun) {
+      await apiFetch('/runs/' + activeRun.id + '/status', {
+        method:'PUT',
+        body: JSON.stringify({ status:'on_break' })
+      });
+    }
+    showToast('Lunch break started — all employees clocked out', 'success');
+    await pollSync();
+    renderBulkEmpList();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+/* Bulk panel */
+function renderBulkEmpList() {
+  const el = document.getElementById('bulk-emp-list');
+  const allEmps = appData.employees.filter(e => e.active);
+  if (!allEmps.length) { el.innerHTML = '<div class="empty-state">No employees registered</div>'; return; }
+  el.innerHTML = allEmps.map((e, i) => {
+    const ci = clockedInOnLine.find(c => c.emp_id === e.emp_id);
+    return `<label class="emp-check-row">
+      <input type="checkbox" class="bulk-check" data-empid="${e.emp_id}" data-clocked="${ci ? '1' : '0'}">
+      <div class="emp-avatar" style="width:30px;height:30px;font-size:11px;background:${empColor(i)}22;color:${empColor(i)};flex-shrink:0">${initials(e.first_name,e.last_name)}</div>
+      <div class="emp-check-name">${e.first_name} ${e.last_name}</div>
+      <div class="emp-check-status">${ci ? '<span style="color:var(--success)">●</span> IN' : '<span style="color:var(--muted)">○</span> OUT'}</div>
+      ${ci ? `<div class="emp-check-time">${elapsed(ci.clock_in)}</div>` : ''}
+    </label>`;
+  }).join('');
+  document.querySelectorAll('.bulk-check').forEach(cb => cb.addEventListener('change', updateBulkCount));
+  updateBulkCount();
+}
+function updateBulkCount() {
+  const checked = document.querySelectorAll('.bulk-check:checked').length;
+  document.getElementById('bulk-checked-count').textContent = checked + ' selected';
+}
+function bulkSelectAll()       { document.querySelectorAll('.bulk-check').forEach(c => c.checked = true); updateBulkCount(); }
+function bulkSelectNone()      { document.querySelectorAll('.bulk-check').forEach(c => c.checked = false); updateBulkCount(); }
+function bulkSelectClockedIn() { document.querySelectorAll('.bulk-check').forEach(c => { c.checked = c.dataset.clocked === '1'; }); updateBulkCount(); }
+function bulkSelectClockedOut(){ document.querySelectorAll('.bulk-check').forEach(c => { c.checked = c.dataset.clocked === '0'; }); updateBulkCount(); }
+async function bulkClockIn() {
+  const ids = [...document.querySelectorAll('.bulk-check:checked')].map(c => c.dataset.empid);
+  if (!ids.length) { showToast('Select at least one employee', 'warn'); return; }
+  if (!activeRun) { showToast('No active run on this line', 'error'); return; }
+  let success = 0;
+  for (const empId of ids) {
+    try {
+      await apiFetch('/attendance/clockin', {
+        method:'POST',
+        body: JSON.stringify({ emp_id: empId, run_id: activeRun.id, line_id: deviceLineId, punch_type:'WORK' })
+      });
+      success++;
+    } catch(e) {}
+  }
+  showToast(success + ' employee(s) clocked in', 'success');
+  await pollSync();
+  renderBulkEmpList();
+}
+async function bulkClockOut(punchType) {
+  const ids = [...document.querySelectorAll('.bulk-check:checked')].map(c => c.dataset.empid);
+  if (!ids.length) { showToast('Select at least one employee', 'warn'); return; }
+  try {
+    await apiFetch('/attendance/bulk-clockout', {
+      method:'POST',
+      body: JSON.stringify({ line_id: deviceLineId, punch_type: punchType || 'WORK', emp_ids: ids })
+    });
+    showToast(ids.length + ' employee(s) clocked out', 'success');
+    await pollSync();
+    renderBulkEmpList();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+/* Supervisor manual punch */
+function supMpSearch(v) {
+  const el = document.getElementById('sup-mp-results');
+  if (!v.trim()) { el.innerHTML = ''; selectedManualEmp = null; return; }
+  const matches = appData.employees.filter(e =>
+    (e.first_name + ' ' + e.last_name).toLowerCase().includes(v.toLowerCase()) ||
+    e.emp_id.toLowerCase().includes(v.toLowerCase())
+  ).slice(0,5);
+  if (!matches.length) { el.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0">No employees found</div>'; selectedManualEmp = null; return; }
+  el.innerHTML = matches.map(e => `<div onclick="selectSupMpEmp('${e.emp_id}')"
+    style="padding:8px 10px;border-radius:6px;background:var(--bg3);cursor:pointer;font-size:13px;margin-bottom:4px;border:1px solid ${selectedManualEmp?.emp_id===e.emp_id?'var(--accent)':'transparent'}">
+    ${e.first_name} ${e.last_name} <span style="color:var(--muted);font-size:11px">${e.emp_id}</span>
+  </div>`).join('');
+}
+function selectSupMpEmp(empId) {
+  selectedManualEmp = appData.employees.find(e => e.emp_id === empId);
+  supMpSearch(document.getElementById('sup-mp-search').value);
+}
+async function supManualPunch() {
+  if (!selectedManualEmp) { showToast('Select an employee first', 'warn'); return; }
+  const clockIn = document.getElementById('sup-mp-in').value;
+  const clockOut = document.getElementById('sup-mp-out').value;
+  const notes = document.getElementById('sup-mp-notes').value.trim();
+  if (!clockIn && !clockOut) { showToast('Enter at least one time', 'warn'); return; }
+  try {
+    await apiFetch('/attendance/manual', {
+      method:'POST',
+      body: JSON.stringify({
+        emp_id: selectedManualEmp.emp_id,
+        run_id: activeRun?.id || null,
+        line_id: deviceLineId,
+        clock_in: clockIn ? clockIn + ':00' : null,
+        clock_out: clockOut ? clockOut + ':00' : null,
+        notes: notes || null
+      })
+    });
+    showToast('Manual punch saved', 'success');
+    document.getElementById('sup-mp-in').value = '';
+    document.getElementById('sup-mp-out').value = '';
+    document.getElementById('sup-mp-notes').value = '';
+    document.getElementById('sup-mp-search').value = '';
+    document.getElementById('sup-mp-results').innerHTML = '';
+    selectedManualEmp = null;
+    loadSupManualPunches();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+async function loadSupManualPunches() {
+  if (!deviceLineId) return;
+  try {
+    const data = await apiFetch('/attendance?line_id=' + deviceLineId);
+    const tbody = document.getElementById('sup-punch-tbody');
+    const rows = data.slice(0,50);
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No punches yet</td></tr>'; return; }
+    tbody.innerHTML = rows.map(a => `<tr>
+      <td>${a.first_name||''} ${a.last_name||''}</td>
+      <td style="font-size:12px">${fmtDateTime(a.clock_in)}</td>
+      <td style="font-size:12px">${a.clock_out ? fmtDateTime(a.clock_out) : '<span style="color:var(--warn)">Active</span>'}</td>
+      <td><span class="tag ${a.punch_type==='WORK'?'tag-in':a.punch_type==='LUNCH'?'tag-break':'tag-out'}">${a.punch_type}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${a.notes||'—'}</td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+/* ═══════════════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════════════ */
+function adminNav(s) {
+  document.querySelectorAll('.admin-section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.admin-bnav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('asec-' + s).classList.add('active');
+  document.getElementById('anav-' + s)?.classList.add('active');
+  document.getElementById('bnav-' + s)?.classList.add('active');
+  const nav = { dashboard:renderAdminDashboard, employees:renderEmployees, products:renderProducts, lists:renderLists, lines:renderLines, devices:renderDevices, users:renderUsers, attendance:loadAttendance };
+  if (nav[s]) nav[s]();
+}
+async function refreshAdminData() {
+  await loadAppData();
+  renderAdminDashboard();
+}
+/* Dashboard */
+async function renderAdminDashboard() {
+  try {
+    const [allRuns, allClocked] = await Promise.all([
+      apiFetch('/runs?status=active'),
+      apiFetch('/attendance?date=' + new Date().toISOString().slice(0,10))
+    ]);
+    const activeRuns = allRuns || [];
+    const todayAtt = allClocked || [];
+    const clockedIn = todayAtt.filter(a => a.clock_out === null && a.punch_type === 'WORK');
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">${clockedIn.length}</div><div class="stat-label">Clocked In Now</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--success)">${activeRuns.length}</div><div class="stat-label">Active Runs</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--info)">${appData.employees.filter(e=>e.active).length}</div><div class="stat-label">Employees</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--pero-gold)">${appData.products.filter(p=>p.active).length}</div><div class="stat-label">Products</div></div>`;
+    const runsEl = document.getElementById('admin-active-runs');
+    runsEl.innerHTML = activeRuns.length ? activeRuns.map(r => `
+      <div class="run-card active-run">
+        <i class="ti ti-player-play" style="color:var(--success);font-size:18px"></i>
+        <div class="run-card-info">
+          <div class="run-card-product">${r.product_name} (${r.product_code}) · PO: ${r.po}</div>
+          <div class="run-card-meta">${r.line_name} · CC: ${r.cost_center_name||'—'} · Phase: ${r.phase_name||'—'} · Started ${fmtDateTimeUTC(r.opened_at)}</div>
+        </div>
+      </div>`).join('') : '<div class="empty-state">No active runs</div>';
+    const tbody = document.getElementById('admin-clocked-tbody');
+    tbody.innerHTML = clockedIn.length ? clockedIn.map(a => `<tr>
+      <td>${a.first_name||''} ${a.last_name||''}</td>
+      <td>${a.line_name||'—'}</td>
+      <td style="font-size:12px;color:var(--accent2)">${a.product_name||'—'}</td>
+      <td style="font-size:12px">${fmtDateTime(a.clock_in)}</td>
+      <td>${fmtDuration(durationMins(a.clock_in, new Date()))}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="adminForceOut('${a.emp_id}','${a.line_id}')"><i class="ti ti-logout"></i></button></td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty-state">No one clocked in</td></tr>';
+  } catch(e) {}
+}
+async function adminForceOut(empId, lineId) {
+  if (!confirm('Clock out this employee?')) return;
+  try {
+    await apiFetch('/attendance/clockout', { method:'POST', body: JSON.stringify({ emp_id: empId, line_id: parseInt(lineId), punch_type:'WORK' }) });
+    showToast('Clocked out', 'success');
+    renderAdminDashboard();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Employees */
+async function renderEmployees() {
+  const tbody = document.getElementById('emp-tbody');
+  const emps = appData.employees;
+  if (!emps.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No employees yet</td></tr>'; return; }
+  tbody.innerHTML = emps.map((e,i) => `<tr>
+    <td>${e.first_name} ${e.last_name}</td>
+    <td style="font-weight:600">${e.emp_id}</td>
+    <td style="font-family:monospace;font-size:12px">${e.uid}</td>
+    <td>${e.department||'—'}</td>
+    <td><span class="tag ${e.active?'tag-in':'tag-out'}">${e.active?'Active':'Inactive'}</span></td>
+    <td style="display:flex;gap:6px">
+      <button class="btn btn-edit btn-sm" onclick="startEditEmp(${e.id})"><i class="ti ti-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deactivateEmp(${e.id})"><i class="ti ti-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+async function addEmployee() {
+  const fn = document.getElementById('emp-first').value.trim();
+  const ln = document.getElementById('emp-last').value.trim();
+  const eid = document.getElementById('emp-empid').value.trim();
+  const uid = document.getElementById('emp-uid').value.trim();
+  const dept = document.getElementById('emp-dept').value.trim();
+  if (!fn || !ln || !eid || !uid) { showToast('First name, last name, employee ID and card UID are required', 'warn'); return; }
+  try {
+    await apiFetch('/employees', { method:'POST', body: JSON.stringify({ emp_id:eid, uid:uid.toUpperCase(), first_name:fn, last_name:ln, department:dept||null }) });
+    showToast('Employee added', 'success');
+    ['emp-first','emp-last','emp-empid','emp-uid','emp-dept'].forEach(id => document.getElementById(id).value = '');
+    await loadAppData();
+    renderEmployees();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+function startEditEmp(id) {
+  const e = appData.employees.find(x => x.id === id);
+  if (!e) return;
+  editingEmpId = id;
+  const panel = document.getElementById('emp-edit-panel');
+  panel.innerHTML = `<div class="panel" style="border-color:var(--accent)">
+    <div class="panel-title" style="color:var(--accent2)"><i class="ti ti-edit"></i> Editing: ${e.first_name} ${e.last_name}</div>
+    <div class="form-row"><label>First Name</label><input id="eemp-first" value="${e.first_name}"></div>
+    <div class="form-row"><label>Last Name</label><input id="eemp-last" value="${e.last_name}"></div>
+    <div class="form-row"><label>Employee ID</label><input id="eemp-empid" value="${e.emp_id}"></div>
+    <div class="form-row"><label>Card UID</label><input id="eemp-uid" value="${e.uid}"></div>
+    <div class="form-row"><label>Department</label><input id="eemp-dept" value="${e.department||''}"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="cancelEditEmp()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEditEmp()"><i class="ti ti-check"></i> Save</button>
+    </div>
+  </div>`;
+}
+function cancelEditEmp() { editingEmpId = null; document.getElementById('emp-edit-panel').innerHTML = ''; }
+async function saveEditEmp() {
+  try {
+    await apiFetch('/employees/' + editingEmpId, { method:'PUT', body: JSON.stringify({
+      first_name: document.getElementById('eemp-first').value.trim(),
+      last_name: document.getElementById('eemp-last').value.trim(),
+      emp_id: document.getElementById('eemp-empid').value.trim(),
+      uid: document.getElementById('eemp-uid').value.trim().toUpperCase(),
+      department: document.getElementById('eemp-dept').value.trim() || null
+    })});
+    showToast('Employee updated', 'success');
+    cancelEditEmp();
+    await loadAppData();
+    renderEmployees();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function deactivateEmp(id) {
+  if (!confirm('Deactivate this employee?')) return;
+  try {
+    await apiFetch('/employees/' + id, { method:'DELETE' });
+    showToast('Employee deactivated', 'success');
+    await loadAppData();
+    renderEmployees();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Products */
+async function renderProducts() {
+  const tbody = document.getElementById('prod-tbody');
+  const prods = appData.products;
+  if (!prods.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No products yet</td></tr>'; return; }
+  tbody.innerHTML = prods.map(p => `<tr>
+    <td style="font-weight:600">${p.product_name}</td>
+    <td style="font-family:monospace">${p.product_id}</td>
+    <td>${p.po}</td>
+    <td>${p.country_of_origin||'—'}</td>
+    <td><span class="tag ${p.active?'tag-active':'tag-closed'}">${p.active?'Active':'Inactive'}</span></td>
+    <td style="display:flex;gap:6px">
+      <button class="btn btn-edit btn-sm" onclick="startEditProd(${p.id})"><i class="ti ti-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deactivateProd(${p.id})"><i class="ti ti-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+async function addProduct() {
+  const name = document.getElementById('prod-name').value.trim();
+  const pid  = document.getElementById('prod-id').value.trim();
+  const po   = document.getElementById('prod-po').value.trim();
+  const notes= document.getElementById('prod-notes').value.trim();
+  if (!name || !pid) { showToast('Product name and ID are required', 'warn'); return; }
+  try {
+    await apiFetch('/products', { method:'POST', body: JSON.stringify({ product_name:name, product_id:pid, po: po || null, country_of_origin:null, notes:notes||null }) });
+    showToast('Product added', 'success');
+    ['prod-name','prod-id','prod-po','prod-notes'].forEach(id => document.getElementById(id).value = '');
+    await loadAppData();
+    renderProducts();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+function startEditProd(id) {
+  const p = appData.products.find(x => x.id === id);
+  if (!p) return;
+  editingProdId = id;
+  const panel = document.getElementById('prod-edit-panel');
+  panel.innerHTML = `<div class="panel" style="border-color:var(--accent)">
+    <div class="panel-title" style="color:var(--accent2)"><i class="ti ti-edit"></i> Editing: ${p.product_name}</div>
+    <div class="form-row"><label>Product Name</label><input id="eprod-name" value="${p.product_name}"></div>
+    <div class="form-row"><label>Product ID</label><input id="eprod-id" value="${p.product_id}"></div>
+    <div class="form-row"><label>PO</label><input id="eprod-po" value="${p.po}"></div>
+    <div class="form-row"><label>Country</label><input id="eprod-coo" value="${p.country_of_origin||''}"></div>
+    <div class="form-row"><label>Notes</label><input id="eprod-notes" value="${p.notes||''}"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="cancelEditProd()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEditProd()"><i class="ti ti-check"></i> Save</button>
+    </div>
+  </div>`;
+}
+function cancelEditProd() { editingProdId = null; document.getElementById('prod-edit-panel').innerHTML = ''; }
+async function saveEditProd() {
+  try {
+    await apiFetch('/products/' + editingProdId, { method:'PUT', body: JSON.stringify({
+      product_name: document.getElementById('eprod-name').value.trim(),
+      product_id:   document.getElementById('eprod-id').value.trim(),
+      po:           document.getElementById('eprod-po').value.trim(),
+      country_of_origin: document.getElementById('eprod-coo').value.trim() || null,
+      notes: document.getElementById('eprod-notes').value.trim() || null
+    })});
+    showToast('Product updated', 'success');
+    cancelEditProd();
+    await loadAppData();
+    renderProducts();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function deactivateProd(id) {
+  if (!confirm('Deactivate this product?')) return;
+  try {
+    await apiFetch('/products/' + id, { method:'DELETE' });
+    showToast('Product deactivated', 'success');
+    await loadAppData();
+    renderProducts();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Lists (cost centers + phases) */
+async function renderLists() {
+  renderListSection('cc', appData.costcenters, 'cc-list');
+  renderListSection('phase', appData.phases, 'phase-list');
+}
+function renderListSection(type, items, listId) {
+  const el = document.getElementById(listId);
+  if (!items.filter(i=>i.active).length) { el.innerHTML = '<div class="org-empty">No items yet</div>'; return; }
+  el.innerHTML = items.filter(i=>i.active).map(item => `
+    <div class="org-item">
+      <span class="org-item-name">${item.name}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeListItem('${type}',${item.id})"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+async function addListItem(type) {
+  const inputId = type === 'cc' ? 'new-cc' : 'new-phase';
+  const name = document.getElementById(inputId).value.trim();
+  if (!name) { showToast('Enter a name', 'warn'); return; }
+  const endpoint = type === 'cc' ? '/costcenters' : '/phases';
+  try {
+    await apiFetch(endpoint, { method:'POST', body: JSON.stringify({ name }) });
+    document.getElementById(inputId).value = '';
+    await loadAppData();
+    renderLists();
+    showToast('Added', 'success');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function removeListItem(type, id) {
+  if (!confirm('Remove this item?')) return;
+  const endpoint = type === 'cc' ? '/costcenters/' : '/phases/';
+  try {
+    await apiFetch(endpoint + id, { method:'DELETE' });
+    await loadAppData();
+    renderLists();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Lines */
+async function renderLines() {
+  const tbody = document.getElementById('lines-tbody');
+  const lines = appData.lines;
+  if (!lines.length) { tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No lines yet</td></tr>'; return; }
+  tbody.innerHTML = lines.map(l => `<tr>
+    <td style="font-weight:600">${l.line_name}</td>
+    <td><span class="tag ${l.active?'tag-active':'tag-closed'}">${l.active?'Active':'Inactive'}</span></td>
+    <td><button class="btn btn-${l.active?'danger':'success'} btn-sm" onclick="toggleLine(${l.id},${l.active})">
+      ${l.active ? '<i class="ti ti-eye-off"></i> Deactivate' : '<i class="ti ti-eye"></i> Activate'}
+    </button></td>
+  </tr>`).join('');
+}
+async function addLine() {
+  const name = document.getElementById('new-line').value.trim();
+  if (!name) { showToast('Enter a line name', 'warn'); return; }
+  try {
+    await apiFetch('/lines', { method:'POST', body: JSON.stringify({ line_name: name }) });
+    document.getElementById('new-line').value = '';
+    await loadAppData();
+    renderLines();
+    showToast('Line added', 'success');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function toggleLine(id, active) {
+  try {
+    await apiFetch('/lines/' + id, { method:'PUT', body: JSON.stringify({ active: active ? 0 : 1 }) });
+    await loadAppData();
+    renderLines();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Devices */
+async function renderDevices() {
+  try {
+    const devices = await apiFetch('/devices');
+    const tbody = document.getElementById('devices-tbody');
+    if (!devices.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No devices registered yet</td></tr>'; return; }
+    tbody.innerHTML = devices.map(d => `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input value="${d.device_label||''}" placeholder="Label this device…"
+            style="padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;width:160px"
+            onblur="renameDevice(${d.id},this.value)"
+            onkeydown="if(event.key==='Enter'){this.blur()}" />
+        </div>
+      </td>
+      <td style="font-family:monospace;font-size:11px">${d.device_id}</td>
+      <td>${d.line_name||'<span style="color:var(--warn)">Not assigned</span>'}</td>
+      <td style="font-size:12px;color:var(--muted)">${d.last_seen ? fmtDateTimeUTC(d.last_seen) : '—'}</td>
+      <td>
+        <select onchange="assignDeviceLine(${d.id},this.value)" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:12px">
+          <option value="">Assign line…</option>
+          ${appData.lines.filter(l=>l.active).map(l=>`<option value="${l.id}" ${d.line_id===l.id?'selected':''}>${l.line_name}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteDevice(${d.id},'${d.device_id}')"><i class="ti ti-trash"></i></button>
+      </td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+async function assignDeviceLine(deviceDbId, lineId) {
+  if (!lineId) return;
+  try {
+    await apiFetch('/devices/' + deviceDbId + '/line', { method:'PUT', body: JSON.stringify({ line_id: parseInt(lineId) }) });
+    showToast('Line assigned', 'success');
+    renderDevices();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function renameDevice(deviceDbId, label) {
+  try {
+    await apiFetch('/devices/' + deviceDbId + '/label', { method:'PUT', body: JSON.stringify({ label: label.trim() }) });
+    showToast('Device label saved', 'success');
+  } catch(e) { showToast('Could not save label', 'error'); }
+}
+async function deleteDevice(deviceDbId, deviceId) {
+  if (!confirm('Delete device ' + deviceId + '?\nThis cannot be undone.')) return;
+  try {
+    await apiFetch('/devices/' + deviceDbId, { method:'DELETE' });
+    showToast('Device removed', 'success');
+    renderDevices();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Users */
+async function renderUsers() {
+  try {
+    const users = await apiFetch('/users');
+    const tbody = document.getElementById('users-tbody');
+    if (!users.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No users yet</td></tr>'; return; }
+    tbody.innerHTML = users.map(u => `<tr>
+      <td style="font-weight:600">${u.username}</td>
+      <td><span class="tag ${u.role==='admin'?'tag-active':'tag-sup'}">${u.role}</span></td>
+      <td><span class="tag ${u.active?'tag-in':'tag-out'}">${u.active?'Active':'Inactive'}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-warn btn-sm" onclick="resetUserPin(${u.id},'${u.username}')"><i class="ti ti-key"></i> Reset PIN</button>
+        ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deactivateUser(${u.id})"><i class="ti ti-trash"></i></button>` : ''}
+      </td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+async function addUser() {
+  const name = document.getElementById('user-name').value.trim();
+  const role = document.getElementById('user-role').value;
+  const pin  = document.getElementById('user-pin').value.trim();
+  if (!name || !pin) { showToast('Username and PIN are required', 'warn'); return; }
+  if (pin.length !== 4 || !/^\d+$/.test(pin)) { showToast('PIN must be exactly 4 digits', 'warn'); return; }
+  try {
+    await apiFetch('/users', { method:'POST', body: JSON.stringify({ username:name, role, pin }) });
+    showToast('User added', 'success');
+    ['user-name','user-pin'].forEach(id => document.getElementById(id).value = '');
+    renderUsers();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function resetUserPin(id, name) {
+  const pin = prompt(`Enter new 4-digit PIN for ${name}:`);
+  if (!pin) return;
+  if (pin.length !== 4 || !/^\d+$/.test(pin)) { showToast('PIN must be exactly 4 digits', 'warn'); return; }
+  try {
+    await apiFetch('/users/' + id + '/pin', { method:'PUT', body: JSON.stringify({ pin }) });
+    showToast('PIN reset', 'success');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+async function deactivateUser(id) {
+  if (!confirm('Deactivate this user?')) return;
+  try {
+    await apiFetch('/users/' + id, { method:'DELETE' });
+    showToast('User deactivated', 'success');
+    renderUsers();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+/* Attendance */
+async function loadAttendance() {
+  try {
+    const lineId = document.getElementById('att-filter-line')?.value || '';
+    const type   = document.getElementById('att-filter-type')?.value || '';
+    const date   = document.getElementById('att-filter-date')?.value || '';
+    let path = '/attendance?';
+    if (lineId) path += 'line_id=' + lineId + '&';
+    if (type)   path += 'punch_type=' + type + '&';  // note: API doesn't filter by type, but included for future
+    if (date)   path += 'date=' + date + '&';
+    const data = await apiFetch(path);
+    // Populate line filter
+    populateSelect('att-filter-line', appData.lines, 'All Lines', 'id', 'line_name', true);
+    const tbody = document.getElementById('att-tbody');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No records</td></tr>'; return; }
+    tbody.innerHTML = data.slice(0,200).map(a => `<tr>
+      <td>${a.first_name||''} ${a.last_name||''}</td>
+      <td>${a.line_name||'—'}</td>
+      <td style="font-size:12px">${fmtDateTime(a.clock_in)}</td>
+      <td style="font-size:12px">${a.clock_out ? fmtDateTime(a.clock_out) : '<span style="color:var(--warn)">Active</span>'}</td>
+      <td>${fmtDuration(durationMins(a.clock_in, a.clock_out || new Date()))}</td>
+      <td><span class="tag ${a.punch_type==='WORK'?'tag-in':a.punch_type==='LUNCH'?'tag-break':'tag-out'}">${a.punch_type}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${a.notes||'—'}</td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+async function exportAttendanceCSV() {
+  try {
+    const from = document.getElementById('exp-from')?.value || '';
+    const to   = document.getElementById('exp-to')?.value || '';
+    let path = '/attendance?';
+    if (from) path += 'date=' + from + '&';
+    const data = await apiFetch(path);
+    const header = 'Employee,Emp ID,Line,Clock In,Clock Out,Duration Mins,Type,Notes\n';
+    const body = data.map(a => `"${a.first_name||''} ${a.last_name||''}","${a.emp_id}","${a.line_name||''}","${a.clock_in||''}","${a.clock_out||''}","${durationMins(a.clock_in,a.clock_out)||''}","${a.punch_type}","${a.notes||''}"`).join('\n');
+    const blob = new Blob([header+body], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'attendance_' + new Date().toISOString().slice(0,10) + '.csv';
+    anchor.click();
+  } catch(e) { showToast('Export failed: ' + e.message, 'error'); }
+}
+function clearLocalStorage() {
+  if (!confirm('Clear local device storage? Azure data is not affected.')) return;
+  localStorage.removeItem('shiftscan_device_id');
+  localStorage.removeItem('shiftscan_device_label');
+  showToast('Local storage cleared. Reload to re-register.', 'info');
+}
+/* ═══════════════════════════════════════════════════
+   SHARED HELPERS
+═══════════════════════════════════════════════════ */
+function populateSelect(id, items, placeholder, valKey, labelKey, keepValue) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const cur = keepValue ? el.value : '';
+  el.innerHTML = `<option value="">${placeholder}</option>`;
+  items.forEach(item => {
+    const val = valKey ? item[valKey] : item;
+    const label = labelKey ? item[labelKey] : item;
+    el.innerHTML += `<option value="${val}" ${val==cur?'selected':''}>${label}</option>`;
+  });
+}
+function toggleTheme() {
+  dark = !dark;
+  document.getElementById('app').classList.toggle('light', !dark);
+  document.getElementById('theme-icon').className = dark ? 'ti ti-sun' : 'ti ti-moon';
+}
+/* ═══════════════════════════════════════════════════
+   PWA — SERVICE WORKER REGISTRATION + UPDATE BANNER
+═══════════════════════════════════════════════════ */
+function showUpdateBanner(worker) {
+  if (document.getElementById('sw-update-banner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'sw-update-banner';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--pero-navy,#0d2d5a);color:#fff;border-bottom:2px solid var(--pero-red,#b91c1c);padding:10px 16px;font-size:13px;font-weight:600;z-index:3000;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center';
+  bar.innerHTML = `<span>A new version of PeopleTracker is available.</span><button id="sw-reload-btn" style="background:var(--pero-red,#b91c1c);color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer">Reload now</button>`;
+  document.body.appendChild(bar);
+  document.getElementById('sw-reload-btn').addEventListener('click', () => {
+    worker.postMessage('SKIP_WAITING');
+  });
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // A new worker was found and is installing
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            // There's an existing controller, so this is an update, not first install
+            showUpdateBanner(newWorker);
+          }
+        });
+      });
+    }).catch((err) => {
+      console.error('Service worker registration failed:', err);
+    });
+    // When the new worker takes control, reload the page once
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  });
+}
+/* ═══════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════ */
+bootApp();
+</script>
+</body>
+</html>
